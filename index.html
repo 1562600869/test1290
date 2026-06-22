@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>木工坊管理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f1eb;
+            color: #3d2b1f;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #5d4037;
+            font-size: 28px;
+        }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #8d6e63;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: #d7ccc8;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 6px 6px 0 0;
+            color: #5d4037;
+            transition: background 0.2s;
+        }
+        .tab:hover { background: #bcaaa4; }
+        .tab.active {
+            background: #8d6e63;
+            color: white;
+        }
+        .panel { display: none; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .panel.active { display: block; }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 13px; color: #6d4c41; }
+        input, select {
+            padding: 8px 12px;
+            border: 1px solid #bcaaa4;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #fff;
+        }
+        input:focus, select:focus { outline: none; border-color: #8d6e63; }
+        button {
+            padding: 8px 16px;
+            background: #8d6e63;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        button:hover { background: #6d4c41; }
+        button.secondary { background: #a1887f; }
+        button.secondary:hover { background: #8d6e63; }
+        button.danger { background: #c62828; }
+        button.danger:hover { background: #b71c1c; }
+        button.small { padding: 4px 10px; font-size: 12px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #d7ccc8;
+        }
+        th { background: #efebe9; color: #5d4037; font-weight: 600; }
+        tr:hover { background: #fafafa; }
+        .empty { text-align: center; padding: 30px; color: #a1887f; }
+        .wood-items { display: flex; flex-direction: column; gap: 8px; }
+        .wood-item {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px;
+            background: #f5f1eb;
+            border-radius: 4px;
+        }
+        .wood-item select, .wood-item input { flex: 1; }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #d7ccc8;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #5d4037;
+            margin-right: 4px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-card {
+            background: #f5f1eb;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-card .type { font-size: 14px; color: #6d4c41; }
+        .stat-card .num { font-size: 24px; font-weight: bold; color: #5d4037; margin-top: 5px; }
+        .section-title {
+            font-size: 18px;
+            color: #5d4037;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #d7ccc8;
+        }
+        .student-detail {
+            background: #f5f1eb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #5d4037;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .message.error { background: #ffebee; color: #c62828; display: block; }
+        .message.success { background: #e8f5e9; color: #2e7d32; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪵 木工坊管理系统</h1>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="wood">木料库存</button>
+            <button class="tab" data-tab="student">学员档案</button>
+            <button class="tab" data-tab="work">作品登记</button>
+            <button class="tab" data-tab="stats">统计查询</button>
+        </div>
+
+        <div id="msg" class="message"></div>
+
+        <div class="panel active" id="panel-wood">
+            <h2 class="section-title">木料库存管理</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>木料名称</label>
+                    <input type="text" id="wood-name" placeholder="如：东北红松">
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="wood-type">
+                        <option value="松木">松木</option>
+                        <option value="柏木">柏木</option>
+                        <option value="榆木">榆木</option>
+                        <option value="核桃木">核桃木</option>
+                        <option value="樱桃木">樱桃木</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="wood-quantity" min="0" value="0" style="width: 80px;">
+                </div>
+                <div class="form-group">
+                    <label>单位</label>
+                    <select id="wood-unit">
+                        <option value="块">块</option>
+                        <option value="根">根</option>
+                        <option value="张">张</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>进价(分)</label>
+                    <input type="number" id="wood-price" min="0" value="0" style="width: 100px;">
+                </div>
+                <button id="add-wood-btn">添加木料</button>
+            </div>
+            <table id="wood-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>名称</th>
+                        <th>类型</th>
+                        <th>库存</th>
+                        <th>单位</th>
+                        <th>进价(分)</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="panel-student">
+            <h2 class="section-title">学员档案管理</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="student-nickname" placeholder="学员昵称">
+                </div>
+                <div class="form-group">
+                    <label>手机</label>
+                    <input type="text" id="student-phone" placeholder="手机号码">
+                </div>
+                <div class="form-group">
+                    <label>学习方向</label>
+                    <select id="student-direction">
+                        <option value="家具">家具</option>
+                        <option value="木雕">木雕</option>
+                        <option value="榫卯">榫卯</option>
+                        <option value="小件工艺">小件工艺</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>等级</label>
+                    <select id="student-level">
+                        <option value="新手">新手</option>
+                        <option value="初级">初级</option>
+                        <option value="中级">中级</option>
+                        <option value="高级">高级</option>
+                    </select>
+                </div>
+                <button id="add-student-btn">添加学员</button>
+            </div>
+            <table id="student-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>昵称</th>
+                        <th>手机</th>
+                        <th>学习方向</th>
+                        <th>等级</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="panel-work">
+            <h2 class="section-title">作品登记</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>学员</label>
+                    <select id="work-student"></select>
+                </div>
+                <div class="form-group">
+                    <label>作品名</label>
+                    <input type="text" id="work-name" placeholder="作品名称">
+                </div>
+                <div class="form-group">
+                    <label>完成日期</label>
+                    <input type="date" id="work-date">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>使用木料</label>
+                <div class="wood-items" id="wood-items">
+                </div>
+                <button class="secondary small" id="add-wood-item-btn" style="margin-top: 8px;">+ 添加木料</button>
+            </div>
+            <div style="margin-top: 15px;">
+                <button id="add-work-btn">登记作品</button>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 30px;">作品列表</h2>
+            <table id="work-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>学员</th>
+                        <th>作品名</th>
+                        <th>完成日期</th>
+                        <th>使用木料</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="panel" id="panel-stats">
+            <h2 class="section-title">本月各木料类型消耗统计</h2>
+            <div id="monthly-stats" class="stats-grid"></div>
+
+            <h2 class="section-title" style="margin-top: 30px;">学员作品与木料消耗</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>选择学员</label>
+                    <select id="stats-student" style="min-width: 200px;"></select>
+                </div>
+                <button id="query-student-btn">查询</button>
+            </div>
+            <div id="student-detail" class="student-detail" style="display: none;"></div>
+            <div id="student-works" style="display: none;">
+                <h3 style="margin: 15px 0 10px; font-size: 16px; color: #5d4037;">作品列表</h3>
+                <table id="student-work-table">
+                    <thead>
+                        <tr>
+                            <th>作品名</th>
+                            <th>完成日期</th>
+                            <th>使用木料</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="student-consumption" style="display: none;">
+                <h3 style="margin: 20px 0 10px; font-size: 16px; color: #5d4037;">各木料累计消耗量</h3>
+                <table id="student-consumption-table">
+                    <thead>
+                        <tr>
+                            <th>木料</th>
+                            <th>累计用量</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="promote-modal">
+        <div class="modal-content">
+            <div class="modal-title">等级晋升</div>
+            <div id="promote-info" style="margin-bottom: 15px;"></div>
+            <div class="form-group">
+                <label>晋升至</label>
+                <select id="promote-level"></select>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary" id="promote-cancel">取消</button>
+                <button id="promote-confirm">确认晋升</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
